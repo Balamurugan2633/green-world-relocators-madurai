@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://madurai.gwrelocator.com/sitemap.xml
