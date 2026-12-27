@@ -1,0 +1,113 @@
+# Admin panel (Decap CMS). Open https://<your site>/admin/ and log in with GitHub.
+# Every Publish saves a file to GitHub; Vercel then rebuilds the site (about a minute).
+backend:
+  name: github
+  repo: Balamurugan2633/green-world-relocators-madurai
+  branch: main
+  auth_endpoint: api/auth
+  commit_messages:
+    create: 'Add guide: {{slug}}'
+    update: 'Update guide: {{slug}}'
+    delete: 'Delete guide: {{slug}}'
+    uploadMedia: 'Upload photo: {{path}}'
+    deleteMedia: 'Delete photo: {{path}}'
+
+site_url: https://green-world-relocators-madurai.vercel.app
+display_url: https://green-world-relocators-madurai.vercel.app
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: guides
+    label: Moving guides (Blog)
+    label_singular: Moving guide
+    description: Each guide becomes its own page at /blog/<web address>/. Write content that is specific to that route; pages where only the city name changes will not rank in Google.
+    folder: content/guides
+    extension: json
+    format: json
+    create: true
+    delete: true
+    identifier_field: slug
+    slug: '{{slug}}'
+    summary: '{{h1}}'
+    sortable_fields: [order, h1, place]
+    fields:
+      - { label: Page heading (H1), name: h1, widget: string, hint: 'Example: Packers and Movers from Madurai to Salem' }
+      - label: Web address
+        name: slug
+        widget: string
+        hint: 'Lowercase words joined by hyphens, e.g. madurai-to-salem-packers-and-movers. Do not change it after publishing, or Google loses the page.'
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, numbers and hyphens only']
+      - { label: Show on website, name: published, widget: boolean, default: true }
+      - { label: Order in lists, name: order, widget: number, value_type: int, default: 100, hint: Smaller numbers appear first. }
+      - label: Group on the blog page
+        name: group
+        widget: select
+        default: city
+        options:
+          - { label: Moving to another city, value: city }
+          - { label: Moving to another state or region, value: state }
+          - { label: Moving within Madurai, value: local }
+      - { label: Destination (city, state or area), name: place, widget: string, hint: 'Example: Salem. For local guides use Madurai.' }
+      - { label: Prefill "Moving to" in the form, name: to, widget: string, required: false, hint: Usually the same as the destination. Leave empty if it should not be prefilled. }
+      - { label: Google title, name: metaTitle, widget: string, hint: 'Shown in Google results. Keep under about 60 characters. Example: Packers and Movers Madurai to Salem | Green World Relocators' }
+      - { label: Google description, name: description, widget: text, hint: 'Shown under the title in Google. About 150–160 characters, include the route and phone number.' }
+      - { label: Card summary, name: summary, widget: text, hint: One or two sentences shown on the blog page card. }
+      - label: Photo
+        name: image
+        widget: select
+        default: intercity
+        hint: One of the site's built-in photos. Ignored if you upload your own photo below.
+        options:
+          - { label: Intercity truck, value: intercity }
+          - { label: Local loading, value: local }
+          - { label: Home packing, value: home }
+          - { label: Furniture wrapping, value: furniture }
+          - { label: Office move, value: office }
+          - { label: Bike / scooter, value: vehicle }
+          - { label: Packing team, value: packing }
+          - { label: Loading and unloading, value: loading }
+          - { label: Storage, value: storage }
+          - { label: Appliance, value: appliance }
+          - { label: Happy customer, value: customer }
+      - { label: Upload your own photo (optional), name: upload, widget: image, required: false, hint: 'Landscape photo, ideally about 1344 × 768 pixels and under 300 KB (JPG or WebP).' }
+      - { label: Photo description, name: imageAlt, widget: string, required: false, hint: 'Describe the photo for Google and screen readers, e.g. "Movers loading cartons into a truck".' }
+      - label: Route at a glance
+        name: facts
+        widget: list
+        required: false
+        summary: '{{fields.label}}: {{fields.value}}'
+        fields:
+          - { label: Label, name: label, widget: string }
+          - { label: Value, name: value, widget: string }
+      - label: Introduction paragraphs
+        name: intro
+        widget: list
+        required: false
+        hint: The first paragraph appears in the green header; the rest appear above the sections.
+        field: { label: Paragraph, name: text, widget: text }
+      - label: Sections
+        name: sections
+        widget: list
+        required: false
+        summary: '{{fields.h}}'
+        fields:
+          - { label: Section heading, name: h, widget: string }
+          - label: Paragraphs
+            name: p
+            widget: list
+            required: false
+            field: { label: Paragraph, name: text, widget: text }
+          - label: Checklist (optional)
+            name: list
+            widget: list
+            required: false
+            field: { label: Item, name: item, widget: string }
+      - label: Frequently asked questions
+        name: faqs
+        widget: list
+        required: false
+        summary: '{{fields.q}}'
+        fields:
+          - { label: Question, name: q, widget: string }
+          - { label: Answer, name: a, widget: text }

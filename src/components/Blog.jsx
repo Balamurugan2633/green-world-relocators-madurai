@@ -1,4 +1,4 @@
-import { guideGroups, guides } from '../blog.js';
+import { guideGroups, guideLabel, guides } from '../blog.js';
 import { useRoot } from '../pages.js';
 import useEnquiry from '../useEnquiry.js';
 import ContactButtons from './ContactButtons.jsx';
@@ -9,6 +9,16 @@ import { Closing } from './Sections.jsx';
 
 const routeName = (guide) =>
   guide.group === 'local' ? 'within Madurai' : `from Madurai to ${guide.place === 'Tamil Nadu' ? 'another town in Tamil Nadu' : guide.place}`;
+
+
+// A photo uploaded in the admin panel, or one of the site's built-in photos.
+function GuideImage({ guide, alt, sizes, priority }) {
+  const root = useRoot();
+  if (guide.upload) {
+    return <img src={root + guide.upload.replace(/^\//, '')} alt={alt} width="1344" height="768" loading={priority ? 'eager' : 'lazy'} />;
+  }
+  return <Photo name={guide.image} alt={alt} sizes={sizes} priority={priority} />;
+}
 
 function Crumbs({ current }) {
   const root = useRoot();
@@ -35,7 +45,7 @@ function GuideCards({ items }) {
     <ul className="guide-cards">
       {items.map((g) => (
         <li key={g.slug} className="guide-card">
-          <Photo name={g.image} alt="" sizes="(min-width: 960px) 33vw, (min-width: 620px) 50vw, 100vw" />
+          <GuideImage guide={g} alt="" sizes="(min-width: 960px) 33vw, (min-width: 620px) 50vw, 100vw" />
           <h3><a href={`${root}blog/${g.slug}/`}>{g.h1}</a></h3>
           <p>{g.summary}</p>
           <span className="text-link" aria-hidden="true">Read guide <Icon name="arrow" /></span>
@@ -83,7 +93,7 @@ export function GuidePage({ guide }) {
       <section className="page-hero">
         <div className="wrap page-hero-grid">
           <div className="page-hero-copy">
-            <Crumbs current={guide.place === 'Madurai' ? 'Local shifting in Madurai' : `Madurai to ${guide.place}`} />
+            <Crumbs current={guideLabel(guide)} />
             <h1>{guide.h1}</h1>
             <p>{lead}</p>
             <ContactButtons onDark message={message} />
@@ -91,7 +101,7 @@ export function GuidePage({ guide }) {
           <aside className="carton route-facts">
             <h2>Route at a glance</h2>
             <dl>
-              {guide.facts.map(([label, value]) => (
+              {guide.facts.map(({ label, value }) => (
                 <div key={label}>
                   <dt>{label}</dt>
                   <dd>{value}</dd>
@@ -105,7 +115,7 @@ export function GuidePage({ guide }) {
       <section className="section">
         <div className="wrap article-grid">
           <article className="prose">
-            <Photo name={guide.image} alt={guide.imageAlt} priority sizes="(min-width: 960px) 60vw, 100vw" />
+            <GuideImage guide={guide} alt={guide.imageAlt} priority sizes="(min-width: 960px) 60vw, 100vw" />
             {intro.map((p) => <p key={p}>{p}</p>)}
             {guide.sections.map((s) => (
               <section key={s.h}>

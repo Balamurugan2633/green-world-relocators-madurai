@@ -1,5 +1,5 @@
 import logo from '../assets/img/logo-white.png';
-import { guides } from '../blog.js';
+import { guideLabel, guides } from '../blog.js';
 import { areas, business, destinations, estimateChecklist, faqs, navLinks, quotationFactors, steps, telLink, whatsappLink, greeting } from '../content.js';
 import { useRoot } from '../pages.js';
 import ContactButtons from './ContactButtons.jsx';
@@ -175,7 +175,7 @@ export function Footer() {
           <h2>Moving guides</h2>
           <ul>
             {guides.map((g) => (
-              <li key={g.slug}><a href={`${root}blog/${g.slug}/`}>{g.place === 'Madurai' ? 'Local shifting in Madurai' : `Madurai to ${g.place}`}</a></li>
+              <li key={g.slug}><a href={`${root}blog/${g.slug}/`}>{guideLabel(g)}</a></li>
             ))}
           </ul>
         </nav>
