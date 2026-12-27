@@ -25,9 +25,14 @@ To publish, run `npm run build` and upload the contents of `dist/` to the web ro
 
 ## Admin panel (/admin)
 
-Open `https://<site>/admin/`, log in with GitHub, and add or edit guides and photos. Each
-Publish saves to GitHub and Vercel rebuilds the site in about a minute. Only GitHub accounts
-with write access to the repository can log in and save.
+A custom admin app (`admin/`, code in `src/admin/`). Open `https://<site>/admin/` and sign in
+with GitHub to add, edit, hide or delete guides and upload photos, with a live preview of
+the real page. Each Publish commits to GitHub; Vercel rebuilds the site in about a minute,
+and the admin shows when it is live. Only GitHub accounts with write access to the
+repository can sign in. Uploaded photos are resized to WebP and saved in `public/uploads/`.
+
+To try the admin locally without signing in: `npm run dev`, then open
+`http://localhost:5173/admin/?demo` (reads local guides, saves nothing).
 
 One-time setup:
 
@@ -37,7 +42,6 @@ One-time setup:
 2. Copy the Client ID and generate a Client secret.
 3. Vercel → project → Settings → Environment Variables: add `GITHUB_CLIENT_ID` and
    `GITHUB_CLIENT_SECRET`, then redeploy.
-4. When the site moves to its own domain, change both URLs in the OAuth App, and
-   `site_url` / `display_url` in `public/admin/config.yml`.
+4. When the site moves to its own domain, change both URLs in the OAuth App, and `SITE_URL` in `src/admin/github.js`.
 
 The login code is in `api/auth.js` and `api/callback.js`.

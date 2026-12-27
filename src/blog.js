@@ -11,10 +11,10 @@ export const guideGroups = [
 
 const files = import.meta.glob('../content/guides/*.json', { eager: true, import: 'default' });
 
-const slugify = (s) => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slugify = (s) => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // Fills gaps so a half-finished guide from the admin panel cannot break the build.
-const normalise = (g, file) => {
+export const normaliseGuide = (g, file = 'new.json') => {
   const place = g.place || 'Madurai';
   const h1 = g.h1 || `Packers and Movers from Madurai to ${place}`;
   return {
@@ -37,7 +37,7 @@ const normalise = (g, file) => {
 };
 
 export const guides = Object.entries(files)
-  .map(([file, g]) => normalise(g, file))
+  .map(([file, g]) => normaliseGuide(g, file))
   .filter((g) => g.published !== false)
   .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.h1.localeCompare(b.h1));
 

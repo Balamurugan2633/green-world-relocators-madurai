@@ -15,7 +15,8 @@ const routeName = (guide) =>
 function GuideImage({ guide, alt, sizes, priority }) {
   const root = useRoot();
   if (guide.upload) {
-    return <img src={root + guide.upload.replace(/^\//, '')} alt={alt} width="1344" height="768" loading={priority ? 'eager' : 'lazy'} />;
+    const src = /^(https?:|data:|blob:)/.test(guide.upload) ? guide.upload : root + guide.upload.replace(/^\//, '');
+    return <img src={src} alt={alt} width="1344" height="768" loading={priority ? 'eager' : 'lazy'} />;
   }
   return <Photo name={guide.image} alt={alt} sizes={sizes} priority={priority} />;
 }
