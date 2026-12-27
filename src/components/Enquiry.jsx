@@ -45,7 +45,7 @@ function Field({ id, label, required, error, className = '', children }) {
   );
 }
 
-export default function Enquiry({ enquiry, update }) {
+export default function Enquiry({ enquiry, update, title = 'Tell Us Where You’re Moving in Madurai' }) {
   const [errors, setErrors] = useState({});
   const [sentLink, setSentLink] = useState('');
   const [today, setToday] = useState();
@@ -91,7 +91,7 @@ export default function Enquiry({ enquiry, update }) {
     <section className="section enquiry" id="enquiry">
       <div className="wrap enquiry-grid">
         <div className="enquiry-copy">
-          <h2>Tell Us Where You’re Moving in Madurai</h2>
+          <h2>{title}</h2>
           <p>Fill in the details below. Your enquiry will be prepared as a WhatsApp message to Green World Relocators, so you can review it and press Send.</p>
           <div className="direct">
             <h3>Want to speak directly?</h3>

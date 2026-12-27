@@ -18,6 +18,7 @@ export const navLinks = [
   ['How it works', '#process'],
   ['Areas', '#areas'],
   ['FAQ', '#faq'],
+  ['Blog', 'blog/'],
 ];
 
 export const estimateChecklist = [

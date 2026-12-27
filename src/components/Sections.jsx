@@ -1,5 +1,7 @@
 import logo from '../assets/img/logo-white.png';
+import { guides } from '../blog.js';
 import { areas, business, destinations, estimateChecklist, faqs, navLinks, quotationFactors, steps, telLink, whatsappLink, greeting } from '../content.js';
+import { useRoot } from '../pages.js';
 import ContactButtons from './ContactButtons.jsx';
 import Icon from './Icon.jsx';
 import Photo from './Photo.jsx';
@@ -66,6 +68,12 @@ export function Intercity({ startEnquiry }) {
             </li>
           ))}
         </ul>
+        <p className="route-guides">
+          Route guides:{' '}
+          {guides.filter((g) => g.group !== 'local').map((g, i) => (
+            <span key={g.slug}>{i > 0 && ', '}<a href={`blog/${g.slug}/`}>{g.place}</a></span>
+          ))}
+        </p>
         <a className="btn btn-green" href={telLink}><Icon name="phone" />Call for Intercity Moving Enquiry</a>
       </div>
     </section>
@@ -102,6 +110,7 @@ export function Areas({ startEnquiry }) {
           <h2>Packers and Movers Across Madurai</h2>
           <p>Moving from or to one of these areas? Share your exact street or locality to check service availability.</p>
           <p className="small">Locality names are indicative. Confirm availability for your precise pickup and delivery address.</p>
+          <a className="text-link" href="blog/local-house-shifting-in-madurai/">Read the local shifting guide for Madurai <Icon name="arrow" /></a>
         </div>
         <ul className="area-list">
           {areas.map((a) => (
@@ -150,6 +159,7 @@ export function Closing() {
 }
 
 export function Footer() {
+  const root = useRoot();
   return (
     <footer className="footer">
       <div className="wrap footer-row">
@@ -158,9 +168,17 @@ export function Footer() {
           <p>Green World Relocators<br />Packers and Movers in Madurai</p>
         </div>
         <nav aria-label="Footer">
-          {navLinks.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+          {navLinks.map(([label, href]) => <a key={href} href={root + href}>{label}</a>)}
         </nav>
         <p className="footer-contact">Call / WhatsApp<br /><a href={telLink}>{business.phone}</a></p>
+        <nav className="footer-guides" aria-label="Moving guides">
+          <h2>Moving guides</h2>
+          <ul>
+            {guides.map((g) => (
+              <li key={g.slug}><a href={`${root}blog/${g.slug}/`}>{g.place === 'Madurai' ? 'Local shifting in Madurai' : `Madurai to ${g.place}`}</a></li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </footer>
   );
