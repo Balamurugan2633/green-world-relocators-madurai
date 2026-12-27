@@ -35,6 +35,7 @@ function serialise(d) {
     group: d.group,
     place: t(d.place),
     to: t(d.to),
+    ...(t(d.shifting) && { shifting: t(d.shifting) }),
     image: d.image,
     ...(t(d.upload) && { upload: t(d.upload) }),
     imageAlt: t(d.imageAlt),
@@ -56,10 +57,12 @@ function serialise(d) {
   return out;
 }
 
-const suggestSlug = (d) => slugify(d.group === 'local' ? `${d.place}-local-house-shifting` : `madurai-to-${d.place}-packers-and-movers`);
-const suggestTitle = (d) => (d.group === 'local' ? `Local House Shifting in ${d.place} | Green World Relocators` : `Packers and Movers Madurai to ${d.place} | Green World Relocators`);
+const suggestSlug = (d) => slugify(d.group === 'service' ? `${d.place}-in-madurai` : d.group === 'local' ? `${d.place}-local-house-shifting` : `madurai-to-${d.place}-packers-and-movers`);
+const suggestTitle = (d) => (d.group === 'service' ? `${d.place} in Madurai | Green World Relocators` : d.group === 'local' ? `Local House Shifting in ${d.place} | Green World Relocators` : `Packers and Movers Madurai to ${d.place} | Green World Relocators`);
 const suggestDescription = (d) =>
-  d.group === 'local'
+  d.group === 'service'
+    ? `${d.place} in Madurai: what to plan, what to share for a quotation and what to ask before booking. Call 9894709020.`
+    : d.group === 'local'
     ? `Shifting house within ${d.place}? Practical tips on access, packing and timing for a local move. Call 9894709020 for a quotation.`
     : `Moving from Madurai to ${d.place}? Plan your house shifting with practical tips on packing, timing and what to ask before booking. Call 9894709020.`;
 
@@ -204,7 +207,7 @@ export default function Editor({ client, guides, takenSlugs, file, photoCache, a
               {(id) => <input id={id} className="a-input lg" value={draft.h1} onChange={(e) => set({ h1: e.target.value })} placeholder="Packers and Movers from Madurai to …" />}
             </Field>
             <div className="a-row">
-              <Field label="Destination" hint="City, state or area. For local guides, use Madurai." error={shownErrors.place}>
+              <Field label="Destination" hint="City, state or area. For local guides, use Madurai. For a service guide, the service name, e.g. Office relocation." error={shownErrors.place}>
                 {(id) => <input id={id} className="a-input" value={draft.place} onChange={(e) => set({ place: e.target.value })} placeholder="Salem" />}
               </Field>
               <Field label="Group on the blog page">

@@ -7,6 +7,7 @@ export const guideGroups = [
   { key: 'city', title: 'Moving from Madurai to another city' },
   { key: 'state', title: 'Moving from Madurai to another state or region' },
   { key: 'local', title: 'Moving within Madurai' },
+  { key: 'service', title: 'Moving services in Madurai' },
 ];
 
 const files = import.meta.glob('../content/guides/*.json', { eager: true, import: 'default' });
@@ -49,4 +50,5 @@ for (const g of guides) {
 
 export const findGuide = (slug) => guides.find((g) => g.slug === slug);
 
-export const guideLabel = (guide) => (guide.group === 'local' ? `Local shifting in ${guide.place}` : `Madurai to ${guide.place}`);
+export const guideLabel = (guide) =>
+  guide.group === 'service' ? guide.place : guide.group === 'local' ? `Local shifting in ${guide.place}` : `Madurai to ${guide.place}`;

@@ -3,7 +3,7 @@ import { guideGroups, normaliseGuide } from '../blog.js';
 import Photo from '../components/Photo.jsx';
 import { Svg } from './ui.jsx';
 
-export const groupLabel = { city: 'City route', state: 'State / region', local: 'Local' };
+export const groupLabel = { city: 'City route', state: 'State / region', local: 'Local', service: 'Service' };
 
 export function Thumb({ guide, photoCache, className = '' }) {
   if (guide.upload) {

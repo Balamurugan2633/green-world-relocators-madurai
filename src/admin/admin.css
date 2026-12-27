@@ -330,6 +330,7 @@ code { padding: 0.05rem 0.3rem; border-radius: 4px; background: var(--surface-3)
 .a-tag { padding: 0.15rem 0.55rem; border-radius: 6px; font-size: 0.7188rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
 .a-tag.state { background: #f5b84322; color: var(--warn); }
 .a-tag.local { background: #5b8cff22; color: var(--blue); }
+.a-tag.service { background: #a78bfa22; color: var(--violet); }
 .a-status { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
 .a-status::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; }
 .a-status.live { color: var(--ok); }

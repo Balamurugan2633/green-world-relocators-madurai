@@ -9,8 +9,11 @@ import Icon from './Icon.jsx';
 import Photo from './Photo.jsx';
 import { Closing } from './Sections.jsx';
 
+// How a guide finishes the sentence 'planning a move …' or 'a quotation for …'.
 const routeName = (guide) =>
-  guide.group === 'local' ? 'within Madurai' : `from Madurai to ${guide.place === 'Tamil Nadu' ? 'another town in Tamil Nadu' : guide.place}`;
+  guide.group === 'service'
+    ? `${/^[A-Z][a-z]/.test(guide.place) ? guide.place[0].toLowerCase() + guide.place.slice(1) : guide.place} in Madurai`
+    : guide.group === 'local' ? 'within Madurai' : `from Madurai to ${guide.place === 'Tamil Nadu' ? 'another town in Tamil Nadu' : guide.place}`;
 
 
 // A photo uploaded in the admin panel, or one of the site's built-in photos.
@@ -192,8 +195,11 @@ export function PostPage({ post }) {
 }
 
 export function GuidePage({ guide }) {
-  const { enquiry, update } = useEnquiry({ from: 'Madurai', to: guide.to });
-  const message = `Hello Green World Relocators, I am planning a move ${routeName(guide)} and would like a quotation.`;
+  const service = guide.group === 'service';
+  const { enquiry, update } = useEnquiry({ from: 'Madurai', to: guide.to, ...(guide.shifting && { shifting: guide.shifting }) });
+  const message = service
+    ? `Hello Green World Relocators, I would like a quotation for ${routeName(guide)}.`
+    : `Hello Green World Relocators, I am planning a move ${routeName(guide)} and would like a quotation.`;
   const [lead, ...intro] = guide.intro;
   const related = [...guides.filter((g) => g.group === guide.group), ...guides.filter((g) => g.group !== guide.group)]
     .filter((g) => g.slug !== guide.slug)
@@ -210,7 +216,7 @@ export function GuidePage({ guide }) {
             <ContactButtons onDark message={message} />
           </div>
           <aside className="carton route-facts">
-            <h2>Route at a glance</h2>
+            <h2>{service ? 'At a glance' : 'Route at a glance'}</h2>
             <dl>
               {guide.facts.map(({ label, value }) => (
                 <div key={label}>
@@ -242,7 +248,7 @@ export function GuidePage({ guide }) {
           </article>
           <aside className="side-box">
             <h2>Get a quotation for this move</h2>
-            <p>Share both addresses, your house size and preferred date with Green World Relocators.</p>
+            <p>{service ? 'Share your addresses, what needs to be moved and your preferred date with Green World Relocators.' : 'Share both addresses, your house size and preferred date with Green World Relocators.'}</p>
             <ContactButtons message={message} />
             <a className="text-link" href="#enquiry">Fill the enquiry form <Icon name="arrow" /></a>
           </aside>
@@ -252,7 +258,7 @@ export function GuidePage({ guide }) {
       <section className="section guide-faq">
         <div className="wrap faq-grid">
           <div>
-            <h2>Questions about moving {routeName(guide)}</h2>
+            <h2>{service ? `Questions about ${routeName(guide)}` : `Questions about moving ${routeName(guide)}`}</h2>
           </div>
           <div>
             {guide.faqs.map(({ q, a }, i) => (
@@ -265,7 +271,7 @@ export function GuidePage({ guide }) {
         </div>
       </section>
 
-      <Enquiry enquiry={enquiry} update={update} title={`Request a Quotation for Moving ${routeName(guide)}`} />
+      <Enquiry enquiry={enquiry} update={update} title={service ? `Request a Quotation for ${guide.place} in Madurai` : `Request a Quotation for Moving ${routeName(guide)}`} />
 
       <section className="section">
         <div className="wrap">

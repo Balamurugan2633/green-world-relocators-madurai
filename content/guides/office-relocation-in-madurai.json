@@ -1,0 +1,107 @@
+{
+  "order": 90,
+  "slug": "office-relocation-in-madurai",
+  "published": true,
+  "group": "service",
+  "place": "Office relocation",
+  "to": "",
+  "shifting": "Office relocation",
+  "image": "office",
+  "imageAlt": "Team packing monitors and files in an office",
+  "metaTitle": "Office Relocation in Madurai | Green World Relocators",
+  "description": "Moving an office in Madurai? How to plan desks, computers, files and a weekend move so work stops for as little time as possible. Call 9894709020.",
+  "h1": "Office Relocation in Madurai: How to Move Without Losing Work Days",
+  "summary": "Desks, computers, files and timing. How to plan an office move in Madurai so your team is back at work quickly.",
+  "facts": [
+    {
+      "label": "Suits",
+      "value": "Offices, clinics, shops, small businesses"
+    },
+    {
+      "label": "Usual items",
+      "value": "Workstations, chairs, computers, files, cabinets"
+    },
+    {
+      "label": "Best timing",
+      "value": "Weekends or holidays"
+    },
+    {
+      "label": "Plan ahead",
+      "value": "Two to four weeks"
+    }
+  ],
+  "intro": [
+    "An office move is different from a house move: every day the office is closed costs money, and a lost file or a damaged computer can hold up work for weeks. Good planning matters more than speed.",
+    "Whether you are moving a small office from the town centre to a bigger space on Bypass Road, or shifting a clinic or shop within Madurai, the steps below help you keep the break in work as short as possible."
+  ],
+  "sections": [
+    {
+      "h": "Start with a list of everything that moves",
+      "p": [
+        "Walk through the office with a notebook and count what will move: desks, chairs, cabinets, computers, printers, servers or network equipment, pantry items and stored files. This list is what a moving company needs to suggest the right vehicle and number of trips."
+      ],
+      "list": [
+        "Mark furniture that must be dismantled, such as modular workstations and large tables.",
+        "Note anything heavy or delicate: safes, glass partitions, display units, medical or lab equipment.",
+        "Decide what will not move. Old files, broken chairs and unused equipment are cheaper to clear out before the move than after."
+      ]
+    },
+    {
+      "h": "Choose the moving day carefully",
+      "p": [
+        "Most offices move on a Saturday evening or Sunday, so the team can work on Friday and start again on Monday. Long weekends and festival holidays are even better if the new office is ready.",
+        "Check with both buildings whether goods can be moved on that day, whether the lift can be used and where a truck can park for loading."
+      ]
+    },
+    {
+      "h": "Protect computers and data",
+      "list": [
+        "Ask every employee to back up their work before the move day.",
+        "Label each computer, monitor and its cables with the employee name or desk number, and keep cables in a labelled bag.",
+        "Pack monitors and printers in cartons with padding, upright, and keep them away from heavy furniture in the truck.",
+        "If you have a server or network rack, plan with your IT person who will switch it off, move it and set it up again."
+      ]
+    },
+    {
+      "h": "Files and documents",
+      "p": [
+        "Pack files in strong cartons, in the same order as the cabinets, and number the cartons by cabinet and shelf. Keep confidential papers, cheque books, stamps and important originals in sealed boxes that travel with a trusted staff member rather than in the truck."
+      ]
+    },
+    {
+      "h": "Prepare the new office before moving day",
+      "list": [
+        "Make a simple floor plan showing where each desk, cabinet and printer goes, and stick a copy at the entrance.",
+        "Confirm that electricity, internet and air-conditioning are working before the move.",
+        "Put desk numbers on the floor or wall so movers can place furniture directly in the right spot."
+      ]
+    },
+    {
+      "h": "What to share when you ask for a quotation",
+      "list": [
+        "Both addresses, floor levels and lift availability.",
+        "The list of furniture and equipment, and how much needs dismantling and setting up again.",
+        "Your preferred day and time, and whether the move must finish by a fixed time.",
+        "Any packing you want the movers to do, such as files, computers or pantry items."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Can an office be moved over a weekend?",
+      "a": "Many small and medium offices can be moved over a weekend if the list of items is clear and both buildings allow moving on those days. Share your office size and timeline with Green World Relocators to discuss what is possible."
+    },
+    {
+      "q": "Who dismantles and sets up workstations?",
+      "a": "Ask for dismantling and reassembly of furniture to be listed clearly in your quotation, so you know what is included and whether any furniture needs a separate carpenter or vendor."
+    },
+    {
+      "q": "How should we pack computers for an office move?",
+      "a": "Back up data first, label each computer and its cables, and pack monitors and printers upright in padded cartons. Discuss with the moving company which items they will pack and which your team should prepare."
+    },
+    {
+      "q": "Can you move a shop or clinic as well?",
+      "a": "You can enquire about moving shops, clinics and other business premises. Mention any special equipment, display units or stock so the requirements can be assessed."
+    }
+  ]
+}

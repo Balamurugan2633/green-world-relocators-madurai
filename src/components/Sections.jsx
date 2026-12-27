@@ -70,7 +70,7 @@ export function Intercity({ startEnquiry }) {
         </ul>
         <p className="route-guides">
           Route guides:{' '}
-          {guides.filter((g) => g.group !== 'local').map((g, i) => (
+          {guides.filter((g) => g.group === 'city' || g.group === 'state').map((g, i) => (
             <span key={g.slug}>{i > 0 && ', '}<a href={`blog/${g.slug}/`}>{g.place}</a></span>
           ))}
         </p>
