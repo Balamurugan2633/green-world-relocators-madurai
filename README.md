@@ -65,4 +65,6 @@ session for 7 days (5 wrong tries lock that address for 10 minutes). `api/github
 the GitHub token on the server, so the browser never sees it, and only allows reading this
 repository and changing files in `content/` and `public/uploads/`.
 
-When the site moves to its own domain, change `SITE_URL` in `src/admin/github.js`.
+When the site moves to its own domain (for example `madurai.gwrelocator.com`), replace
+`https://green-world-relocators-madurai.vercel.app/` in `src/content.js`, `index.html`,
+`public/robots.txt` and `src/admin/github.js`, then submit the new sitemap in Search Console.

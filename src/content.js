@@ -4,7 +4,7 @@ export const business = {
   name: 'Green World Relocators',
   phone: '9894709020',
   whatsapp: '919894709020',
-  url: 'https://madurai.gwrelocator.com/',
+  url: 'https://green-world-relocators-madurai.vercel.app/',
 };
 
 export const telLink = `tel:+${business.whatsapp}`;

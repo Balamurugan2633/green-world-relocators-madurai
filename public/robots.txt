@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://madurai.gwrelocator.com/sitemap.xml
+Sitemap: https://green-world-relocators-madurai.vercel.app/sitemap.xml
