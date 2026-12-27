@@ -160,14 +160,40 @@ details p { padding: 0 3rem 1.4rem 0; color: var(--muted); }
 .closing-copy { display: grid; gap: 1.25rem; align-content: center; padding: clamp(2.75rem, 6vw, 5rem) max(1.25rem, calc((100vw - 78rem) / 2)) clamp(2.75rem, 6vw, 5rem) var(--gap); }
 .closing h2 { color: #fff; }
 .closing p { color: #dcebe6; }
-.footer { background: var(--green-deep); color: #dcebe6; padding-block: 2.75rem; font-size: 1rem; }
-.footer-row { display: grid; gap: 2rem; }
-.footer img { width: 6.5rem; margin-bottom: 0.9rem; }
-.footer nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-.footer nav a { padding-block: 0.6rem; }
-.footer a { color: #fff; text-underline-offset: 0.25em; }
-.footer-contact a { font-size: 1.35rem; font-weight: 700; }
 .mobile-bar { display: none; }
+
+/* Footer */
+.footer { position: relative; background: var(--green-deep); color: #b9d3cb; font-size: 0.9688rem; border-top: 4px solid var(--tape); }
+.footer a { color: #e9f3ef; text-decoration: none; }
+.footer a:hover { color: var(--tape); text-decoration: underline; text-underline-offset: 0.25em; }
+.footer-grid { display: grid; gap: 2.5rem 2rem; padding-block: clamp(3rem, 6vw, 4.5rem) 2.5rem; }
+.footer-brand { display: grid; gap: 0.75rem; align-content: start; max-width: 24rem; }
+.footer-brand img { width: 7rem; margin-bottom: 0.5rem; }
+.footer-name { color: #fff; font-weight: 700; font-size: 1.125rem; font-stretch: 110%; }
+.footer-brand p { line-height: 1.65; }
+.footer-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+.footer .footer-btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.55rem 1rem; border: 1px solid #ffffff40; border-radius: 6px; font-weight: 650; font-size: 0.9375rem; color: #fff; }
+.footer .footer-btn:hover { border-color: #fff; background: #ffffff14; color: #fff; text-decoration: none; }
+.footer .footer-btn.call { background: var(--tape); border-color: var(--tape); color: var(--green-deep); }
+.footer .footer-btn.call:hover { background: #ffd366; color: var(--green-deep); }
+.footer-btn svg { width: 1.1rem; height: 1.1rem; }
+.footer-col h2 { margin-bottom: 1rem; font-size: 0.8125rem; font-stretch: 100%; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tape); }
+.footer-col ul { display: grid; gap: 0.2rem; }
+.footer-col a { display: inline-block; padding-block: 0.35rem; line-height: 1.4; }
+.footer-more { display: inline-flex !important; align-items: center; gap: 0.35rem; margin-top: 0.4rem; font-weight: 650; color: var(--tape) !important; }
+.footer-more svg { width: 1rem; height: 1rem; }
+.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 2rem; padding-block: 1.5rem; border-top: 1px solid #ffffff1f; font-size: 0.875rem; color: #8fb3a8; }
+.footer-bottom ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.footer-bottom a { color: #b9d3cb; }
+
+@media (min-width: 420px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; max-width: 34rem; }
+}
+@media (min-width: 1060px) {
+  .footer-grid { grid-template-columns: 1.5fr 0.8fr 1fr 1.1fr 1.2fr; gap: 2.5rem; }
+  .footer-brand { grid-column: auto; max-width: none; padding-right: 1rem; }
+}
 
 @media (min-width: 620px) {
   .services { grid-template-columns: 1fr 1fr; }
@@ -209,7 +235,6 @@ details p { padding: 0 3rem 1.4rem 0; color: var(--muted); }
   .steps li, .steps li:last-child { padding: 4rem 2rem 0 0; }
   .steps li:not(:last-child)::before { left: 3.6rem; right: 0.75rem; top: 1.375rem; bottom: auto; border-left: 0; border-top: 2px dashed var(--green); }
   .steps h3 { padding-top: 0; }
-  .footer-row { grid-template-columns: 1fr auto auto; align-items: center; gap: 4rem; }
 }
 
 @media (max-width: 1059px) {
@@ -289,10 +314,6 @@ details p { padding: 0 3rem 1.4rem 0; color: var(--muted); }
 .guide-card p { color: var(--muted); font-size: 1rem; }
 .guide-card .text-link { margin-top: auto; }
 
-.footer-guides { grid-column: 1 / -1; padding-top: 1.75rem; border-top: 1px solid #ffffff26; }
-.footer-guides h2 { font-size: 1rem; font-stretch: 100%; letter-spacing: 0; color: #fff; margin-bottom: 0.5rem; }
-.footer-guides ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-.footer-guides a { display: inline-block; padding-block: 0.45rem; font-size: 0.9375rem; }
 
 @media (min-width: 620px) {
   .guide-cards { grid-template-columns: 1fr 1fr; }

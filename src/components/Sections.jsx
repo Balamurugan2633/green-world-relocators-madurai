@@ -2,6 +2,7 @@ import logo from '../assets/img/logo-white.png';
 import { guideLabel, guides } from '../blog.js';
 import { areas, business, destinations, estimateChecklist, faqs, navLinks, quotationFactors, steps, telLink, whatsappLink, greeting } from '../content.js';
 import { useRoot } from '../pages.js';
+import { posts } from '../posts.js';
 import ContactButtons from './ContactButtons.jsx';
 import Icon from './Icon.jsx';
 import Photo from './Photo.jsx';
@@ -160,25 +161,63 @@ export function Closing() {
 
 export function Footer() {
   const root = useRoot();
+  const routes = guides.filter((g) => g.group === 'city' || g.group === 'state');
+  const more = guides.filter((g) => g.group === 'local' || g.group === 'service');
+  const link = (slug) => `${root}blog/${slug}/`;
   return (
     <footer className="footer">
-      <div className="wrap footer-row">
-        <div>
-          <img src={logo} alt="GWR" width="480" height="178" loading="lazy" />
-          <p>Green World Relocators<br />Packers and Movers in Madurai</p>
+      <div className="wrap">
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <a href={root || './'} aria-label="Green World Relocators home">
+              <img src={logo} alt="GWR" width="480" height="178" loading="lazy" />
+            </a>
+            <p className="footer-name">Green World Relocators</p>
+            <p>Packers and movers in Madurai for house shifting, office relocation and moves to other cities.</p>
+            <div className="footer-actions">
+              <a className="footer-btn call" href={telLink}><Icon name="phone" />Call {business.phone}</a>
+              <a className="footer-btn" href={whatsappLink(greeting)} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" />WhatsApp us</a>
+            </div>
+          </div>
+
+          <nav className="footer-col" aria-label="Quick links">
+            <h2>Quick links</h2>
+            <ul>
+              {navLinks.map(([label, href]) => <li key={href}><a href={root + href}>{label}</a></li>)}
+            </ul>
+          </nav>
+
+          <nav className="footer-col" aria-label="Route guides">
+            <h2>Route guides</h2>
+            <ul>
+              {routes.map((g) => <li key={g.slug}><a href={link(g.slug)}>{guideLabel(g)}</a></li>)}
+            </ul>
+          </nav>
+
+          <nav className="footer-col" aria-label="Moving services">
+            <h2>Moving services</h2>
+            <ul>
+              {more.map((g) => <li key={g.slug}><a href={link(g.slug)}>{guideLabel(g)}</a></li>)}
+            </ul>
+          </nav>
+
+          <nav className="footer-col" aria-label="Latest articles">
+            <h2>Latest articles</h2>
+            <ul>
+              {posts.slice(0, 4).map((p) => <li key={p.slug}><a href={link(p.slug)}>{p.title.split(':')[0]}</a></li>)}
+              <li><a className="footer-more" href={`${root}blog/`}>All articles and guides <Icon name="arrow" /></a></li>
+            </ul>
+          </nav>
         </div>
-        <nav aria-label="Footer">
-          {navLinks.map(([label, href]) => <a key={href} href={root + href}>{label}</a>)}
-        </nav>
-        <p className="footer-contact">Call / WhatsApp<br /><a href={telLink}>{business.phone}</a></p>
-        <nav className="footer-guides" aria-label="Moving guides">
-          <h2>Moving guides</h2>
+
+        <div className="footer-bottom">
+          <p>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> Green World Relocators. Packers and Movers in Madurai, Tamil Nadu.</p>
           <ul>
-            {guides.map((g) => (
-              <li key={g.slug}><a href={`${root}blog/${g.slug}/`}>{guideLabel(g)}</a></li>
-            ))}
+            <li><a href={`${root}blog/`}>Blog</a></li>
+            <li><a href={`${root}sitemap.xml`}>Sitemap</a></li>
+            <li><a href="#top">Back to top ↑</a></li>
           </ul>
-        </nav>
+        </div>
       </div>
     </footer>
   );
