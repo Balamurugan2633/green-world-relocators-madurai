@@ -8,7 +8,7 @@ import Editor from './Editor.jsx';
 import Home from './Home.jsx';
 import PostEditor from './PostEditor.jsx';
 import Posts from './Posts.jsx';
-import { AuthError, GUIDES_DIR, POSTS_DIR, clearToken, createClient, login, savedToken, saveToken } from './github.js';
+import { AuthError, GUIDES_DIR, POSTS_DIR, clearToken, createClient, login, savedName, savedToken, saveToken } from './github.js';
 import { contentChecks, normaliseAll } from './insights.js';
 import { Svg, Toasts } from './ui.jsx';
 
@@ -40,17 +40,20 @@ function useTheme() {
   return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))];
 }
 
-function LoginScreen({ onToken, error: initialError }) {
+function LoginScreen({ onLogin, error: initialError }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
+  const [show, setShow] = useState(false);
   useTheme();
-  const start = async () => {
+  const submit = async (e) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
     setBusy(true);
     setError('');
     try {
-      onToken(await login());
-    } catch (e) {
-      setError(e.message);
+      onLogin(await login(form.get('username'), form.get('password')));
+    } catch (err) {
+      setError(err.message);
       setBusy(false);
     }
   };
@@ -61,16 +64,32 @@ function LoginScreen({ onToken, error: initialError }) {
         <h1>Green World Relocators</h1>
         <p>Admin console</p>
       </div>
-      <div className="a-login-card">
+      <form className="a-login-card" onSubmit={submit}>
         <h2>Sign in to manage your website</h2>
         <p>Write articles, edit moving guides, upload photos and publish changes to the live site.</p>
-        <button type="button" className="a-btn highlight big" onClick={start} disabled={busy}>
-          <Svg name="github" size={20} />
-          {busy ? 'Waiting for GitHub…' : 'Sign in with GitHub'}
-        </button>
+        <div className="a-field">
+          <label htmlFor="login-user">Username</label>
+          <div className="a-login-input">
+            <Svg name="user" size={18} />
+            <input id="login-user" name="username" autoComplete="username" autoCapitalize="none" spellCheck="false" required autoFocus />
+          </div>
+        </div>
+        <div className="a-field">
+          <label htmlFor="login-pass">Password</label>
+          <div className="a-login-input">
+            <Svg name="lock" size={18} />
+            <input id="login-pass" name="password" type={show ? 'text' : 'password'} autoComplete="current-password" required />
+            <button type="button" className="a-login-eye" onClick={() => setShow((v) => !v)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}>
+              <Svg name={show ? 'eye-off' : 'eye'} size={18} />
+            </button>
+          </div>
+        </div>
         {error && <p className="a-error" role="alert">{error}</p>}
-        <p className="a-login-note">Only GitHub accounts with access to the website’s repository can sign in.</p>
-      </div>
+        <button type="submit" className="a-btn highlight big" disabled={busy}>
+          {busy ? <span className="a-spinner light" /> : <Svg name="login" size={20} />}
+          {busy ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
     </div>
   );
 }
@@ -158,10 +177,10 @@ function Popover({ button, children, label }) {
   );
 }
 
-function AdminApp({ token, onLogout }) {
+function AdminApp({ token, name, onLogout }) {
   const client = useRef(DEMO ? demoClient() : createClient(token)).current;
   const [theme, toggleTheme] = useTheme();
-  const [me, setMe] = useState(null);
+  const me = useMemo(() => ({ user: { login: name || 'admin', name: name ? name[0].toUpperCase() + name.slice(1) : 'Admin', avatar_url: '' } }), [name]);
   const [guides, setGuides] = useState(null);
   const [posts, setPosts] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -198,9 +217,8 @@ function AdminApp({ token, onLogout }) {
   }, [client, onLogout]);
 
   useEffect(() => {
-    (DEMO ? Promise.resolve({ user: { login: 'demo', name: 'Demo', avatar_url: '' }, canEdit: true }) : client.me()).then(setMe, handleError);
     reload();
-  }, [client, reload, handleError]);
+  }, [reload]);
 
   // Keep the view in the address bar so refresh and the back button work.
   useEffect(() => {
@@ -256,18 +274,6 @@ function AdminApp({ token, onLogout }) {
         : [],
     [normalised],
   );
-
-  if (me && !me.canEdit) {
-    return (
-      <div className="a-login">
-        <div className="a-login-card">
-          <h2>No access to this website</h2>
-          <p>You are signed in as <strong>{me.user.login}</strong>, but this GitHub account cannot edit the website. Ask the owner to add you as a collaborator on the repository.</p>
-          <button type="button" className="a-btn ghost" onClick={() => onLogout()}>Sign out</button>
-        </div>
-      </div>
-    );
-  }
 
   // Views: dashboard, articles, guides, new-article, new-guide, or the path of a file being edited.
   const path = decodeURIComponent(view);
@@ -357,7 +363,7 @@ function AdminApp({ token, onLogout }) {
             <span className="a-dot" />
             <div>
               <strong>{{ pending: 'Updating website…', success: 'Website is up to date', failure: 'Website update failed' }[deploy.state]}</strong>
-              <p>{{ pending: 'Usually takes about a minute.', success: 'Your latest changes are live.', failure: 'Your change is saved in GitHub.' }[deploy.state]}</p>
+              <p>{{ pending: 'Usually takes about a minute.', success: 'Your latest changes are live.', failure: 'Your change is saved, but the website update failed.' }[deploy.state]}</p>
               {deploy.url && <a href={deploy.url} target="_blank" rel="noopener noreferrer">Build details</a>}
             </div>
           </div>
@@ -445,15 +451,15 @@ function AdminApp({ token, onLogout }) {
 }
 
 function Root() {
-  const [token, setToken] = useState(() => (DEMO ? 'demo' : savedToken()));
+  const [session, setSession] = useState(() => (DEMO ? { token: 'demo', name: 'demo' } : savedToken() && { token: savedToken(), name: savedName() }));
   const [error, setError] = useState('');
   const logout = useCallback((message = '') => {
     clearToken();
-    setToken(null);
+    setSession(null);
     setError(message);
   }, []);
-  if (!token) return <LoginScreen error={error} onToken={(t) => { saveToken(t); setToken(t); }} />;
-  return <AdminApp token={token} onLogout={logout} />;
+  if (!session) return <LoginScreen error={error} onLogin={({ token, name }) => { saveToken(token, name); setSession({ token, name }); }} />;
+  return <AdminApp token={session.token} name={session.name} onLogout={logout} />;
 }
 
 createRoot(document.getElementById('admin')).render(

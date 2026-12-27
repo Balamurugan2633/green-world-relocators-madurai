@@ -34,22 +34,35 @@ To publish, run `npm run build` and upload the contents of `dist/` to the web ro
 ## Admin panel (/admin)
 
 A custom admin app (`admin/`, code in `src/admin/`). Open `https://<site>/admin/` and sign in
-with GitHub to write articles, add or edit moving guides, hide or delete them and upload photos, with a live preview of
-the real page. Each Publish commits to GitHub; Vercel rebuilds the site in about a minute,
-and the admin shows when it is live. Only GitHub accounts with write access to the
-repository can sign in. Uploaded photos are resized to WebP and saved in `public/uploads/`.
+with the admin username and password to write articles, add or edit moving guides, hide or
+delete them and upload photos, with a live preview of the real page. Each Publish saves the
+change to the GitHub repository; Vercel rebuilds the site in about a minute, and the admin
+shows when it is live. Uploaded photos are resized to WebP and saved in `public/uploads/`.
 
 To try the admin locally without signing in: `npm run dev`, then open
 `http://localhost:5173/admin/?demo` (reads local guides, saves nothing).
 
-One-time setup:
+### One-time setup
 
-1. GitHub → Settings → Developer settings → OAuth Apps → New OAuth App
-   - Homepage URL: `https://green-world-relocators-madurai.vercel.app`
-   - Authorization callback URL: `https://green-world-relocators-madurai.vercel.app/api/callback`
-2. Copy the Client ID and generate a Client secret.
-3. Vercel → project → Settings → Environment Variables: add `GITHUB_CLIENT_ID` and
-   `GITHUB_CLIENT_SECRET`, then redeploy.
-4. When the site moves to its own domain, change both URLs in the OAuth App, and `SITE_URL` in `src/admin/github.js`.
+Vercel → project → Settings → Environment Variables. Add these, then redeploy:
 
-The login code is in `api/auth.js` and `api/callback.js`.
+| Name | Value |
+|---|---|
+| `ADMIN_USERNAME` | the admin username |
+| `ADMIN_PASSWORD` | the admin password |
+| `GITHUB_TOKEN` | a fine-grained GitHub token (below) |
+| `SESSION_SECRET` | optional: any long random text. Changing it signs everyone out |
+
+The password is never in the code, because the repository is public.
+
+To make `GITHUB_TOKEN`: GitHub → Settings → Developer settings → Personal access tokens →
+Fine-grained tokens → Generate new token. Repository access: only this repository.
+Permissions: **Contents: Read and write** and **Commit statuses: Read-only**. Pick an
+expiry date and renew the token before then; the admin says so when it has expired.
+
+How it works: `api/login.js` checks the username and password and gives the browser a signed
+session for 7 days (5 wrong tries lock that address for 10 minutes). `api/github.js` adds
+the GitHub token on the server, so the browser never sees it, and only allows reading this
+repository and changing files in `content/` and `public/uploads/`.
+
+When the site moves to its own domain, change `SITE_URL` in `src/admin/github.js`.

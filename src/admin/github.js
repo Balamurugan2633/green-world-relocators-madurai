@@ -1,5 +1,5 @@
-// Talks to GitHub for the admin panel. Every save is a commit to the repository;
-// Vercel sees the commit and rebuilds the website.
+// Talks to GitHub for the admin panel, through the website's own /api/github.
+// Every save is a commit to the repository; Vercel sees the commit and rebuilds the website.
 
 export const REPO = 'Balamurugan2633/green-world-relocators-madurai';
 export const BRANCH = 'main';
@@ -8,62 +8,55 @@ export const POSTS_DIR = 'content/posts';
 export const UPLOADS_DIR = 'public/uploads';
 export const SITE_URL = 'https://madurai.gwrelocator.com/';
 
-const TOKEN_KEY = 'gwr-admin-token';
+const TOKEN_KEY = 'gwr-admin-session';
+const NAME_KEY = 'gwr-admin-name';
 export const savedToken = () => localStorage.getItem(TOKEN_KEY);
-export const saveToken = (t) => localStorage.setItem(TOKEN_KEY, t);
-export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+export const savedName = () => localStorage.getItem(NAME_KEY) || 'admin';
+export const saveToken = (token, name) => {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(NAME_KEY, name);
+};
+export const clearToken = () => {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(NAME_KEY);
+  localStorage.removeItem('gwr-admin-token');
+};
 
 export class AuthError extends Error {}
 
-// Opens the GitHub login window served by /api/auth and waits for the token.
-export function login() {
-  return new Promise((resolve, reject) => {
-    const w = 560;
-    const h = 720;
-    const popup = window.open('/api/auth', 'gwr-login', `width=${w},height=${h},left=${(screen.width - w) / 2},top=${(screen.height - h) / 2}`);
-    if (!popup) return reject(new Error('Your browser blocked the login window. Allow pop-ups for this site and try again.'));
-
-    const timer = setInterval(() => {
-      if (popup.closed) {
-        cleanup();
-        reject(new Error('The login window was closed before finishing.'));
-      }
-    }, 600);
-    function cleanup() {
-      clearInterval(timer);
-      window.removeEventListener('message', onMessage);
-    }
-    function onMessage(e) {
-      if (e.origin !== window.location.origin || typeof e.data !== 'string') return;
-      if (e.data === 'authorizing:github') {
-        e.source.postMessage('authorizing:github', e.origin);
-        return;
-      }
-      const m = /^authorization:github:(success|error):([\s\S]*)$/.exec(e.data);
-      if (!m) return;
-      cleanup();
-      const content = JSON.parse(m[2]);
-      if (m[1] === 'success') resolve(content.token);
-      else reject(new Error(content.message || 'Login failed.'));
-    }
-    window.addEventListener('message', onMessage);
-  });
+// Checks the username and password with /api/login and returns a session
+// token. The password itself lives only in Vercel's settings.
+export async function login(username, password) {
+  let res;
+  try {
+    res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+  } catch {
+    throw new Error('Could not reach the website. Check your internet connection and try again.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.token) throw new Error(data.message || 'Sign-in failed. Please try again.');
+  return data;
 }
 
 export function createClient(token) {
+  // Every request goes through /api/github, which adds the GitHub key on the server.
   async function api(path, { method = 'GET', body, raw = false } = {}) {
-    const headers = {
-      Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-    };
-    if (token) headers.Authorization = `Bearer ${token}`;
-    if (body) headers['Content-Type'] = 'application/json';
-    const res = await fetch(`https://api.github.com${path}`, { method, headers, body: body && JSON.stringify(body), cache: 'no-store' });
+    let res;
+    try {
+      res = await fetch('/api/github', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ method, path, body, raw }),
+        cache: 'no-store',
+      });
+    } catch {
+      throw new Error('Could not reach the website. Check your internet connection and try again.');
+    }
     if (res.status === 401) throw new AuthError('Your login has expired. Please sign in again.');
     if (res.status === 404 && method === 'GET') return null;
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      throw new Error(data.message || `GitHub error ${res.status}`);
+      throw new Error(data.message || `Something went wrong (error ${res.status}).`);
     }
     if (res.status === 204) return null;
     return raw ? res.text() : res.json();
@@ -72,11 +65,6 @@ export function createClient(token) {
   const contents = (path) => `/repos/${REPO}/contents/${path}`;
 
   return {
-    async me() {
-      const [user, repo] = await Promise.all([api('/user'), api(`/repos/${REPO}`)]);
-      return { user, canEdit: Boolean(repo?.permissions?.push) };
-    },
-
     async listFiles(dir) {
       const files = (await api(`${contents(dir)}?ref=${BRANCH}`)) ?? [];
       const jsonFiles = files.filter((f) => f.type === 'file' && f.name.endsWith('.json'));
