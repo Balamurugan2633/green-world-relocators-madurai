@@ -108,6 +108,26 @@ export function createClient(token) {
       return { commit: res.commit.sha };
     },
 
+    // Changes to the website content since a date, newest first.
+    async contentHistory(since) {
+      const list = (await api(`/repos/${REPO}/commits?sha=${BRANCH}&path=content&since=${since}&per_page=100`)) ?? [];
+      return list.map((c) => ({
+        sha: c.sha,
+        message: c.commit.message,
+        date: c.commit.author?.date,
+        name: c.author?.login || c.commit.author?.name,
+        avatar: c.author?.avatar_url,
+      }));
+    },
+
+    // The newest commit on the branch and whether Vercel has finished building it.
+    async latestBuild() {
+      const head = await api(`/repos/${REPO}/commits/${BRANCH}`);
+      if (!head) return null;
+      const status = await this.deployState(head.sha);
+      return { sha: head.sha, date: head.commit.author?.date, message: head.commit.message.split('\n')[0], state: status?.state ?? 'unknown', url: status?.url };
+    },
+
     // Vercel reports its build on the commit: pending, success or failure.
     async deployState(commit) {
       const res = await api(`/repos/${REPO}/commits/${commit}/status`);

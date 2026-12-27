@@ -33,7 +33,7 @@ export default function Posts({ posts, photoCache, onOpen, onNew, onRefresh }) {
         <div><strong>{items.length}</strong><span>Articles</span></div>
         <div><strong>{live}</strong><span>Live on website</span></div>
         <div><strong>{items.length - live}</strong><span>Hidden</span></div>
-        <div><strong>{items[0] ? formatDate(items[0].post.date) : '—'}</strong><span>Latest article</span></div>
+        <div><strong>{items[0] ? formatDate(items[0].post.date).replace(/ \d{4}$/, '') : '—'}</strong><span>Latest article</span></div>
       </div>
 
       <div className="a-toolbar">
