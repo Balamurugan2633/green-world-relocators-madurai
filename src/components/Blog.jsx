@@ -1,5 +1,7 @@
 import { guideGroups, guideLabel, guides } from '../blog.js';
+import Markdown, { outline } from '../markdown.jsx';
 import { useRoot } from '../pages.js';
+import { formatDate, posts, readingMinutes } from '../posts.js';
 import useEnquiry from '../useEnquiry.js';
 import ContactButtons from './ContactButtons.jsx';
 import Enquiry from './Enquiry.jsx';
@@ -56,27 +58,135 @@ function GuideCards({ items }) {
   );
 }
 
+function PostCards({ items }) {
+  const root = useRoot();
+  return (
+    <ul className="post-cards">
+      {items.map((p) => (
+        <li key={p.slug} className="post-card">
+          <GuideImage guide={p} alt="" sizes="(min-width: 960px) 33vw, (min-width: 620px) 50vw, 100vw" />
+          <p className="post-meta"><span className="post-cat">{p.category}</span> <time dateTime={p.date}>{formatDate(p.date)}</time></p>
+          <h3><a href={`${root}blog/${p.slug}/`}>{p.title}</a></h3>
+          <p>{p.excerpt}</p>
+          <span className="text-link" aria-hidden="true">Read article <Icon name="arrow" /></span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Homepage section linking to the newest articles.
+export function LatestPosts() {
+  const root = useRoot();
+  if (!posts.length) return null;
+  return (
+    <section className="section latest-posts">
+      <div className="wrap">
+        <div className="section-head split">
+          <div>
+            <h2>From Our Moving Blog</h2>
+            <p>Practical advice for planning, packing and budgeting your move.</p>
+          </div>
+          <a className="text-link" href={`${root}blog/`}>All articles and guides <Icon name="arrow" /></a>
+        </div>
+        <PostCards items={posts.slice(0, 3)} />
+      </div>
+    </section>
+  );
+}
+
 export function BlogIndex() {
   return (
     <>
       <section className="page-hero">
         <div className="wrap page-hero-copy">
           <Crumbs />
-          <h1>Moving Guides from Madurai</h1>
-          <p>Planning a move from Madurai to another city, another state or just another neighbourhood? These guides explain what changes on each route, and what to ask before you book a moving company.</p>
+          <h1>Moving Blog</h1>
+          <p>Moving tips, packing advice and route guides from Madurai. Whether you are moving across town or to another state, find out what to plan for and what to ask before you book a moving company.</p>
         </div>
       </section>
       <section className="section">
         <div className="wrap guide-groups">
-          {guideGroups.map((group) => (
-            <div key={group.key}>
-              <h2 className="h-small">{group.title}</h2>
-              <GuideCards items={guides.filter((g) => g.group === group.key)} />
+          {posts.length > 0 && (
+            <div>
+              <h2 className="h-small">Latest articles</h2>
+              <PostCards items={posts} />
             </div>
-          ))}
+          )}
+          {guideGroups.map((group) => {
+            const items = guides.filter((g) => g.group === group.key);
+            return items.length > 0 && (
+              <div key={group.key}>
+                <h2 className="h-small">{group.title}</h2>
+                <GuideCards items={items} />
+              </div>
+            );
+          })}
         </div>
       </section>
       <Closing />
+    </>
+  );
+}
+
+export function PostPage({ post }) {
+  const { enquiry, update } = useEnquiry({ from: 'Madurai' });
+  const toc = outline(post.body);
+  const morePosts = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const moreGuides = guides.slice(0, 3);
+
+  return (
+    <>
+      <section className="page-hero post-hero">
+        <div className="wrap page-hero-copy">
+          <Crumbs current={post.category} />
+          <p className="post-meta on-dark">
+            <span className="post-cat">{post.category}</span>
+            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            <span>{readingMinutes(post.body)} min read</span>
+          </p>
+          <h1>{post.title}</h1>
+          {post.excerpt && <p>{post.excerpt}</p>}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap article-grid">
+          <article className="prose">
+            <GuideImage guide={post} alt={post.imageAlt} priority sizes="(min-width: 960px) 60vw, 100vw" />
+            <Markdown text={post.body} />
+            <p className="post-updated small">
+              Published {formatDate(post.date)}{post.updated && post.updated !== post.date && <> · Updated {formatDate(post.updated)}</>} by Green World Relocators
+            </p>
+          </article>
+          <aside className="post-side">
+            {toc.length >= 2 && (
+              <nav className="toc" aria-label="In this article">
+                <h2>In this article</h2>
+                <ol>{toc.map((h) => <li key={h.id}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+              </nav>
+            )}
+            <div className="side-box">
+              <h2>Planning a move?</h2>
+              <p>Talk to Green World Relocators about your shifting requirements and get a quotation.</p>
+              <ContactButtons />
+              <a className="text-link" href="#enquiry">Fill the enquiry form <Icon name="arrow" /></a>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <Enquiry enquiry={enquiry} update={update} title="Request a Free Moving Quotation" />
+
+      {(morePosts.length > 0 || moreGuides.length > 0) && (
+        <section className="section">
+          <div className="wrap">
+            <div className="section-head"><h2>Keep reading</h2></div>
+            {morePosts.length > 0 && <PostCards items={morePosts} />}
+            {moreGuides.length > 0 && <div className={morePosts.length ? 'more-guides' : ''}><GuideCards items={moreGuides} /></div>}
+          </div>
+        </section>
+      )}
     </>
   );
 }

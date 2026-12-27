@@ -1,4 +1,4 @@
-import { BlogIndex, GuidePage } from './components/Blog.jsx';
+import { BlogIndex, GuidePage, LatestPosts, PostPage } from './components/Blog.jsx';
 import Enquiry from './components/Enquiry.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
@@ -20,6 +20,7 @@ function HomePage() {
       <Areas startEnquiry={startEnquiry} />
       <Enquiry enquiry={enquiry} update={update} />
       <Faq />
+      <LatestPosts />
       <Closing />
     </>
   );
@@ -34,6 +35,7 @@ export default function App({ page }) {
         {page.type === 'home' && <HomePage />}
         {page.type === 'blog' && <BlogIndex />}
         {page.type === 'guide' && <GuidePage guide={page.guide} />}
+        {page.type === 'post' && <PostPage post={page.post} />}
       </main>
       <Footer />
       <MobileBar />

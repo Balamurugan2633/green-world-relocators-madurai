@@ -43,6 +43,29 @@ export const structuredData = (page) => {
   if (page.type === 'blog') {
     return { '@context': 'https://schema.org', '@graph': [company, breadcrumbs([['Home', business.url], ['Blog', blogUrl]])] };
   }
+  if (page.type === 'post') {
+    const { post } = page;
+    const image = post.upload ? business.url + post.upload.replace(/^\//, '') : `${business.url}og-image.jpg`;
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        company,
+        {
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: post.description,
+          url: pageUrl(page),
+          image,
+          datePublished: post.date,
+          dateModified: post.updated || post.date,
+          articleSection: post.category,
+          author: { '@id': `${business.url}#company` },
+          publisher: { '@id': `${business.url}#company` },
+        },
+        breadcrumbs([['Home', business.url], ['Blog', blogUrl], [post.title, pageUrl(page)]]),
+      ],
+    };
+  }
   const { guide } = page;
   return {
     '@context': 'https://schema.org',

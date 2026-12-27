@@ -4,6 +4,7 @@
 export const REPO = 'Balamurugan2633/green-world-relocators-madurai';
 export const BRANCH = 'main';
 export const GUIDES_DIR = 'content/guides';
+export const POSTS_DIR = 'content/posts';
 export const UPLOADS_DIR = 'public/uploads';
 export const SITE_URL = 'https://madurai.gwrelocator.com/';
 
@@ -76,8 +77,8 @@ export function createClient(token) {
       return { user, canEdit: Boolean(repo?.permissions?.push) };
     },
 
-    async listGuides() {
-      const files = (await api(`${contents(GUIDES_DIR)}?ref=${BRANCH}`)) ?? [];
+    async listFiles(dir) {
+      const files = (await api(`${contents(dir)}?ref=${BRANCH}`)) ?? [];
       const jsonFiles = files.filter((f) => f.type === 'file' && f.name.endsWith('.json'));
       return Promise.all(
         jsonFiles.map(async (f) => {

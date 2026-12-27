@@ -23,10 +23,18 @@ To publish, run `npm run build` and upload the contents of `dist/` to the web ro
 - Write content that is genuinely specific to each route. Pages where only the city name
   changes will not rank.
 
+## Blog articles
+
+- **Articles:** one JSON file per article in `content/posts/`, with the text in Markdown
+  (`## heading`, `**bold**`, `- list`, `1. step`, `> tip`, `[link](url)`). Each becomes its own page at
+  `/blog/<slug>/` with date, category, reading time, an "In this article" list and BlogPosting
+  data for Google. The newest three also appear on the homepage.
+- Articles and guides share `/blog/`, so the build stops if two use the same web address.
+
 ## Admin panel (/admin)
 
 A custom admin app (`admin/`, code in `src/admin/`). Open `https://<site>/admin/` and sign in
-with GitHub to add, edit, hide or delete guides and upload photos, with a live preview of
+with GitHub to write articles, add or edit moving guides, hide or delete them and upload photos, with a live preview of
 the real page. Each Publish commits to GitHub; Vercel rebuilds the site in about a minute,
 and the admin shows when it is live. Only GitHub accounts with write access to the
 repository can sign in. Uploaded photos are resized to WebP and saved in `public/uploads/`.

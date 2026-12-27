@@ -3,14 +3,15 @@
 import { createContext, useContext } from 'react';
 import { guides } from './blog.js';
 import { business } from './content.js';
+import { posts } from './posts.js';
 
 export const pages = [
   { path: '', type: 'home' },
   {
     path: 'blog/',
     type: 'blog',
-    title: 'Moving Guides from Madurai: City and State Routes | Green World Relocators',
-    description: 'Practical moving guides for shifting from Madurai to Chennai, Coimbatore, Bengaluru, Hyderabad, Trichy, Kerala and towns across Tamil Nadu, plus local moves within Madurai.',
+    title: 'Moving Blog: Tips, Packing Advice and Route Guides from Madurai | Green World Relocators',
+    description: 'Moving tips, packing advice and route guides for shifting from Madurai to Chennai, Coimbatore, Bengaluru, Hyderabad, Trichy, Kerala and across Tamil Nadu.',
   },
   ...guides.map((guide) => ({
     path: `blog/${guide.slug}/`,
@@ -19,7 +20,21 @@ export const pages = [
     title: guide.metaTitle,
     description: guide.description,
   })),
+  ...posts.map((post) => ({
+    path: `blog/${post.slug}/`,
+    type: 'post',
+    post,
+    title: post.metaTitle,
+    description: post.description,
+  })),
 ];
+
+// Articles and guides share /blog/, so two of them must never use the same address.
+const seen = new Set();
+for (const p of pages) {
+  if (seen.has(p.path)) throw new Error(`Two pages use the web address /${p.path}. Change one of them in the admin panel.`);
+  seen.add(p.path);
+}
 
 export const pageUrl = (page) => business.url + page.path;
 

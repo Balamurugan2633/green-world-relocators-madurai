@@ -27,7 +27,7 @@ for (const page of pages) {
     html = replaceOnce(html, /<meta name="description" content="[^"]*"/, `<meta name="description" content="${description}"`, 'description');
     html = replaceOnce(html, /<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${title}"`, 'og:title');
     html = replaceOnce(html, /<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${description}"`, 'og:description');
-    html = replaceOnce(html, /<meta property="og:type" content="[^"]*"/, `<meta property="og:type" content="${page.type === 'guide' ? 'article' : 'website'}"`, 'og:type');
+    html = replaceOnce(html, /<meta property="og:type" content="[^"]*"/, `<meta property="og:type" content="${page.type === 'guide' || page.type === 'post' ? 'article' : 'website'}"`, 'og:type');
   }
   html = replaceOnce(html, /<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url}"`, 'canonical');
   html = replaceOnce(html, /<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${url}"`, 'og:url');
@@ -45,7 +45,7 @@ for (const page of pages) {
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((p) => `  <url><loc>${pageUrl(p)}</loc></url>`).join('\n')}
+${pages.map((p) => { const d = p.post && (p.post.updated || p.post.date); return `  <url><loc>${pageUrl(p)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`; }).join('\n')}
 </urlset>
 `;
 await writeFile(new URL('sitemap.xml', dist), sitemap);

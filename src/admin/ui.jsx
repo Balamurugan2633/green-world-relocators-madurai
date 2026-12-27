@@ -47,14 +47,19 @@ export function Counter({ value, min, max }) {
   return <span className={`a-counter ${state}`}>{n} / {max}</span>;
 }
 
-export function TextArea(props) {
+export function TextArea({ ref: outerRef, ...props }) {
   const ref = useRef(null);
+  const setRef = (el) => {
+    ref.current = el;
+    if (typeof outerRef === 'function') outerRef(el);
+    else if (outerRef) outerRef.current = el;
+  };
   useEffect(() => {
     const el = ref.current;
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight + 2}px`;
   }, [props.value]);
-  return <textarea ref={ref} rows={2} {...props} />;
+  return <textarea ref={setRef} rows={2} {...props} />;
 }
 
 export function Panel({ title, subtitle, children, id, aside }) {

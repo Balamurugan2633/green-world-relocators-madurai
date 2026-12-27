@@ -1,15 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { normaliseGuide, slugify } from '../blog.js';
-import Photo from '../components/Photo.jsx';
 import { groupLabel } from './Dashboard.jsx';
-import { GUIDES_DIR, SITE_URL, UPLOADS_DIR, preparePhoto, textToBase64 } from './github.js';
+import { GUIDES_DIR, UPLOADS_DIR, textToBase64 } from './github.js';
+import { GooglePreview, PhotoPicker, PreviewPane } from './parts.jsx';
 import { Confirm, Counter, Field, ListEditor, Panel, Svg, TextArea } from './ui.jsx';
-
-const builtInPhotos = [
-  ['intercity', 'Intercity truck'], ['local', 'Street loading'], ['home', 'Home packing'], ['furniture', 'Furniture wrapping'],
-  ['office', 'Office move'], ['vehicle', 'Bike / scooter'], ['packing', 'Packing team'], ['loading', 'Unloading'],
-  ['storage', 'Storage'], ['appliance', 'Appliance'], ['customer', 'Happy customer'],
-];
 
 const blankGuide = (order) => ({
   order, slug: '', published: true, group: 'city', place: '', to: '', image: 'intercity', upload: '', imageAlt: '',
@@ -75,7 +69,7 @@ function validate(d, otherSlugs) {
   if (!d.place.trim()) e.place = 'Add the destination.';
   if (!d.slug.trim()) e.slug = 'Add a web address.';
   else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d.slug.trim())) e.slug = 'Use lowercase letters, numbers and single hyphens only.';
-  else if (otherSlugs.has(d.slug.trim())) e.slug = 'Another guide already uses this web address.';
+  else if (otherSlugs.has(d.slug.trim())) e.slug = 'Another guide or article already uses this web address.';
   if (!d.metaTitle.trim()) e.metaTitle = 'Add the title Google shows.';
   if (!d.description.trim()) e.description = 'Add the description Google shows.';
   if (!d.intro.some((p) => p.trim())) e.intro = 'Add at least one introduction paragraph.';
@@ -85,68 +79,7 @@ function validate(d, otherSlugs) {
 
 const sectionLinks = [['basics', 'Basics'], ['google', 'Google'], ['photo', 'Photo'], ['facts', 'Route facts'], ['content', 'Content'], ['faqs', 'FAQs']];
 
-function GooglePreview({ d }) {
-  const host = SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '');
-  return (
-    <div className="a-serp" aria-label="Preview of the Google result">
-      <div className="a-serp-site">
-        <span className="a-serp-icon">G</span>
-        <div><strong>Green World Relocators</strong><span>{host} › blog › {d.slug || 'web-address'}</span></div>
-      </div>
-      <p className="a-serp-title">{d.metaTitle || 'Your Google title appears here'}</p>
-      <p className="a-serp-desc">{d.description || 'Your Google description appears here. Describe the route and include your phone number.'}</p>
-    </div>
-  );
-}
-
-function PreviewPane({ data, device, setDevice }) {
-  const frame = useRef(null);
-  const box = useRef(null);
-  const [ready, setReady] = useState(false);
-  const [boxWidth, setBoxWidth] = useState(800);
-  const width = device === 'mobile' ? 390 : 1280;
-  const scale = Math.min(1, (boxWidth - 32) / width);
-
-  useEffect(() => {
-    const onMsg = (e) => e.origin === location.origin && e.data === 'gwr-preview-ready' && setReady(true);
-    window.addEventListener('message', onMsg);
-    return () => window.removeEventListener('message', onMsg);
-  }, []);
-  useEffect(() => {
-    const ro = new ResizeObserver(([entry]) => setBoxWidth(entry.contentRect.width));
-    ro.observe(box.current);
-    return () => ro.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!ready) return;
-    const t = setTimeout(() => frame.current?.contentWindow.postMessage({ type: 'gwr-guide', guide: data }, location.origin), 120);
-    return () => clearTimeout(t);
-  }, [data, ready]);
-
-  return (
-    <div className="a-preview">
-      <div className="a-preview-bar">
-        <span><Svg name="eye" /> Live preview</span>
-        <div className="a-seg" role="group" aria-label="Preview size">
-          <button type="button" className={device === 'desktop' ? 'active' : ''} aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}><Svg name="desktop" /> Desktop</button>
-          <button type="button" className={device === 'mobile' ? 'active' : ''} aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}><Svg name="mobile" /> Mobile</button>
-        </div>
-      </div>
-      <div className="a-preview-stage" ref={box}>
-        <div className={`a-preview-device ${device}`} style={{ width: width * scale }}>
-          <iframe
-            ref={frame}
-            title="Live preview of the guide page"
-            src="preview.html"
-            style={{ width, height: `calc((100vh - 9.5rem) / ${scale})`, transform: `scale(${scale})` }}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default function Editor({ client, guides, file, photoCache, addPhoto, onBack, onSaved, onError }) {
+export default function Editor({ client, guides, takenSlugs, file, photoCache, addPhoto, onBack, onSaved, onError }) {
   const isNew = !file;
   const [draft, setDraft] = useState(() => (file ? fromFile(file.data) : blankGuide(Math.max(0, ...guides.map((g) => Number(g.data.order) || 0)) + 10)));
   const [baseline, setBaseline] = useState(() => JSON.stringify(serialise(draft)));
@@ -158,7 +91,6 @@ export default function Editor({ client, guides, file, photoCache, addPhoto, onB
   const [device, setDevice] = useState('desktop');
   const [tab, setTab] = useState('edit');
   const [pendingPhoto, setPendingPhoto] = useState(null); // { path, base64, dataUrl }
-  const [photoError, setPhotoError] = useState('');
 
   const set = (changes) =>
     setDraft((d) => {
@@ -167,10 +99,7 @@ export default function Editor({ client, guides, file, photoCache, addPhoto, onB
       return next;
     });
 
-  const otherSlugs = useMemo(
-    () => new Set(guides.filter((g) => g.path !== file?.path).map((g) => normaliseGuide(g.data, g.path).slug)),
-    [guides, file],
-  );
+  const otherSlugs = takenSlugs;
   const errors = validate(draft, otherSlugs);
   const shownErrors = showErrors ? errors : {};
   const output = serialise(draft);
@@ -187,21 +116,6 @@ export default function Editor({ client, guides, file, photoCache, addPhoto, onB
   const previewData = useMemo(() => ({ ...output, place: output.place || 'your destination', upload: uploadSrc || undefined, slug: output.slug || 'new-guide' }), [JSON.stringify(output), uploadSrc]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const back = () => (dirty ? setConfirm('leave') : onBack());
-
-  const choosePhoto = async (e) => {
-    const f = e.target.files?.[0];
-    e.target.value = '';
-    if (!f) return;
-    setPhotoError('');
-    try {
-      const photo = await preparePhoto(f);
-      const path = `/uploads/${photo.name}`;
-      setPendingPhoto({ path, base64: photo.base64, dataUrl: photo.dataUrl });
-      set({ upload: path, imageAlt: draft.imageAlt || '' });
-    } catch (err) {
-      setPhotoError(err.message);
-    }
-  };
 
   const publish = async () => {
     setShowErrors(true);
@@ -336,7 +250,7 @@ export default function Editor({ client, guides, file, photoCache, addPhoto, onB
               <button type="button" className="a-btn soft" onClick={() => set({ metaTitle: draft.metaTitle || suggestTitle(draft), description: draft.description || suggestDescription(draft) })}><Svg name="spark" /> Suggest</button>
             )}
           >
-            <GooglePreview d={draft} />
+            <GooglePreview slug={draft.slug} title={draft.metaTitle} description={draft.description} hint="Describe the route and include your phone number." />
             <Field label="Google title" hint="Keep under about 60 characters, with the route first." error={shownErrors.metaTitle} counter={<Counter value={draft.metaTitle} min={30} max={60} />}>
               {(id) => <input id={id} className="a-input" value={draft.metaTitle} onChange={(e) => set({ metaTitle: e.target.value })} />}
             </Field>
@@ -346,22 +260,13 @@ export default function Editor({ client, guides, file, photoCache, addPhoto, onB
           </Panel>
 
           <Panel id="photo" title="Photo" subtitle="Shown at the top of the guide and on its blog card.">
-            <div className="a-photos" role="radiogroup" aria-label="Photo">
-              <label className={`a-photo upload${draft.upload ? ' selected' : ''}`}>
-                <input type="file" accept="image/*" onChange={choosePhoto} />
-                {draft.upload ? <img src={uploadSrc} alt="" /> : <span className="a-photo-upload"><Svg name="upload" size={22} /> Upload photo</span>}
-                <span className="a-photo-label">{draft.upload ? 'Your photo · click to replace' : 'Your own photo'}</span>
-              </label>
-              {builtInPhotos.map(([name, label]) => (
-                <label key={name} className={`a-photo${!draft.upload && draft.image === name ? ' selected' : ''}`}>
-                  <input type="radio" name="photo" checked={!draft.upload && draft.image === name} onChange={() => { set({ image: name, upload: '' }); setPendingPhoto(null); }} />
-                  <Photo name={name} alt="" sizes="160px" />
-                  <span className="a-photo-label">{label}</span>
-                </label>
-              ))}
-            </div>
-            {photoError && <p className="a-error">{photoError}</p>}
-            <p className="a-hint">Uploaded photos are resized to 1344 px wide and converted to WebP automatically, so they load fast on phones.</p>
+            <PhotoPicker
+              image={draft.image}
+              upload={draft.upload}
+              uploadSrc={uploadSrc}
+              onBuiltIn={(name) => { set({ image: name, upload: '' }); setPendingPhoto(null); }}
+              onUpload={(photo) => { setPendingPhoto(photo); set({ upload: photo.path }); }}
+            />
             <Field label="Photo description" hint="Describe the photo for Google and screen readers, e.g. “Movers loading cartons into a truck”.">
               {(id) => <input id={id} className="a-input" value={draft.imageAlt} onChange={(e) => set({ imageAlt: e.target.value })} />}
             </Field>
@@ -456,7 +361,7 @@ export default function Editor({ client, guides, file, photoCache, addPhoto, onB
           )}
         </div>
 
-        <PreviewPane data={previewData} device={device} setDevice={setDevice} />
+        <PreviewPane kind="guide" data={previewData} device={device} setDevice={setDevice} />
       </div>
 
       {confirm === 'leave' && (
