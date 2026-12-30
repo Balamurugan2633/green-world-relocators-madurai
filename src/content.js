@@ -2,8 +2,8 @@
 
 export const business = {
   name: 'Green World Relocators',
-  phone: '9894709020',
-  whatsapp: '919894709020',
+  phone: '9003291035',
+  whatsapp: '919003291035',
   url: 'https://madurai.gwrelocator.com/',
 };
 

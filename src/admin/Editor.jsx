@@ -61,10 +61,10 @@ const suggestSlug = (d) => slugify(d.group === 'service' ? `${d.place}-in-madura
 const suggestTitle = (d) => (d.group === 'service' ? `${d.place} in Madurai | Green World Relocators` : d.group === 'local' ? `Local House Shifting in ${d.place} | Green World Relocators` : `Packers and Movers Madurai to ${d.place} | Green World Relocators`);
 const suggestDescription = (d) =>
   d.group === 'service'
-    ? `${d.place} in Madurai: what to plan, what to share for a quotation and what to ask before booking. Call 9894709020.`
+    ? `${d.place} in Madurai: what to plan, what to share for a quotation and what to ask before booking. Call 9003291035.`
     : d.group === 'local'
-    ? `Shifting house within ${d.place}? Practical tips on access, packing and timing for a local move. Call 9894709020 for a quotation.`
-    : `Moving from Madurai to ${d.place}? Plan your house shifting with practical tips on packing, timing and what to ask before booking. Call 9894709020.`;
+    ? `Shifting house within ${d.place}? Practical tips on access, packing and timing for a local move. Call 9003291035 for a quotation.`
+    : `Moving from Madurai to ${d.place}? Plan your house shifting with practical tips on packing, timing and what to ask before booking. Call 9003291035.`;
 
 function validate(d, otherSlugs) {
   const e = {};
