@@ -65,6 +65,7 @@ session for 7 days (5 wrong tries lock that address for 10 minutes). `api/github
 the GitHub token on the server, so the browser never sees it, and only allows reading this
 repository and changing files in `content/` and `public/uploads/`.
 
-When the site moves to its own domain (for example `madurai.gwrelocator.com`), replace
-`https://green-world-relocators-madurai.vercel.app/` in `src/content.js`, `index.html`,
-`public/robots.txt` and `src/admin/github.js`, then submit the new sitemap in Search Console.
+The site is served at `https://madurai.gwrelocator.com/`. DNS for gwrelocator.com is managed
+by Vercel (nameservers `ns1.vercel-dns.com` and `ns2.vercel-dns.com`). To move it to another
+domain, replace that address in `src/content.js`, `index.html`, `public/robots.txt` and
+`src/admin/github.js`, then submit the new sitemap in Search Console.

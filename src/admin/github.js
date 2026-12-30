@@ -6,7 +6,7 @@ export const BRANCH = 'main';
 export const GUIDES_DIR = 'content/guides';
 export const POSTS_DIR = 'content/posts';
 export const UPLOADS_DIR = 'public/uploads';
-export const SITE_URL = 'https://green-world-relocators-madurai.vercel.app/';
+export const SITE_URL = 'https://madurai.gwrelocator.com/';
 
 const TOKEN_KEY = 'gwr-admin-session';
 const NAME_KEY = 'gwr-admin-name';
